@@ -13,7 +13,7 @@ const CONFIG = {
 
   // ─── GitHub Contribution Graph config (from Config.tsx) ───
   ghContrib: {
-    apiUrl: "https://github-contributions-api.deno.dev",
+    apiUrl: "https://github-contributions-api.jogruber.de/v4",
     blockSize: 11,
     blockMargin: 3,
     fontSize: 11,
@@ -199,11 +199,10 @@ function buildFullYearData(validContribs) {
  */
 function drawContributionCalendar(canvas, days) {
   const cfg = CONFIG.ghContrib;
-  const BS = cfg.blockSize;
-  const BM = cfg.blockMargin;
-  const STEP = BS + BM;
+  const BS = cfg.blockSize; // 11
+  const BM = cfg.blockMargin; // 3
+  const STEP = BS + BM; // 14
   const ROWS = 7;
-
   const LEFT_LABEL_W = 22;
   const TOP_LABEL_H = 18;
 
@@ -212,6 +211,7 @@ function drawContributionCalendar(canvas, days) {
   const padded = [...Array(firstDOW).fill(null), ...days];
   const COLS = Math.ceil(padded.length / ROWS);
 
+  // Natural intrinsic graph width
   const W = LEFT_LABEL_W + COLS * STEP - BM;
   const H = TOP_LABEL_H + ROWS * STEP - BM;
 
@@ -352,45 +352,50 @@ async function loadGithubContributions() {
   }
 
   try {
-    const res = await fetch(`${cfg.apiUrl}/${CONFIG.githubUsername}.json`);
+    const res = await fetch(`${cfg.apiUrl}/${CONFIG.githubUsername}?y=last`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
 
-    // API returns { contributions: Array<Array<{date, contributionCount, contributionLevel}>> }
+    // API returns { total: { lastYear }, contributions: [{ date, count, level }, ...] }
     if (!data?.contributions || !Array.isArray(data.contributions)) {
       throw new Error("Unexpected API response shape");
     }
 
-    // Flatten nested week arrays — same as data.contributions.flat() in Github.tsx
-    const flat = data.contributions.flat();
-
-    // Validate + map — mirrors the filter+map in Github.tsx
-    const valid = flat
-      .filter(item =>
-        item &&
-        typeof item === "object" &&
-        "date" in item &&
-        "contributionCount" in item
-      )
+    const valid = data.contributions
+      .filter(item => item && typeof item === "object" && "date" in item)
       .map(item => ({
         date: item.date,
-        count: item.contributionCount || 0,
-        level: LEVEL_MAP[item.contributionLevel] ?? 0,
+        count: item.count || 0,
+        level: typeof item.level === "number" ? item.level : (LEVEL_MAP[item.level] ?? 0),
       }));
 
     if (valid.length === 0) throw new Error("No valid contribution data returned");
 
-    const total = valid.reduce((sum, c) => sum + c.count, 0);
-    const fullYear = buildFullYearData(valid);  // exact same logic as Github.tsx
+    const total = data.total?.lastYear ?? valid.reduce((sum, c) => sum + c.count, 0);
+    const fullYear = buildFullYearData(valid);
 
     // Render
     if (loadingEl) loadingEl.style.display = "none";
     drawContributionCalendar(canvas, fullYear);
     attachContribTooltip(canvas);
 
+    const viewport = document.getElementById("gh-viewport");
+    if (viewport) {
+      viewport.scrollLeft = viewport.scrollWidth;
+    }
+
     if (totalLabel) {
       totalLabel.textContent = `${total.toLocaleString()} contributions in the last year`;
     }
+
+    // Re-render on window resize to ensure calendar fits container perfectly at any width
+    let resizeTimer;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        drawContributionCalendar(canvas, fullYear);
+      }, 100);
+    });
 
   } catch (err) {
     console.warn("GitHub contributions error:", err);
@@ -427,7 +432,7 @@ async function loadGithubContributions() {
                     font-family:var(--font-mono);font-size:0.7rem;
                     padding:6px 14px;border:1px solid var(--border-hi);
                     border-radius:20px;color:var(--fg-dim);text-decoration:none;">
-            View on GitHub ↗
+            View on GitHub <svg class="icon-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
           </a>
         </div>
       `;
@@ -606,7 +611,7 @@ async function loadGithubActivity() {
       <div class="timeline-loading">
         couldn't load activity —
         <a href="https://github.com/${CONFIG.githubUsername}" target="_blank"
-           style="color:var(--accent)">view on github ↗</a>
+           style="color:var(--accent);display:inline-flex;align-items:center;gap:4px;">view on github <svg class="icon-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg></a>
       </div>
     `;
     console.warn("GitHub activity error:", err);

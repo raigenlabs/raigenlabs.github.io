@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=JetBrains+Mono:wght@400;500&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=JetBrains+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=swap"
     rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
   <link rel="icon" href="favicon.ico" type="image/x-icon">
@@ -69,7 +69,7 @@
       <div class="hero-text">
         <p class="hero-greeting">Hi, <span class="wave">👋</span></p>
         <h1 class="hero-name">
-          I'm <span class="pfp-inline"><img src="https://avatars.githubusercontent.com/u/1?v=4" alt="pfp"
+          I'm <span class="pfp-inline"><img src="https://project-images-pi.vercel.app/images/profile.jpg" alt="pfp"
               id="hero-pfp" /></span> Raghvendra
         </h1>
         <h2 class="hero-role">founder &amp; builder <span class="accent">@</span><br />Raigen Studios</h2>
@@ -464,7 +464,14 @@
         <div class="activity-card reveal" id="leetcode-card">
           <div class="activity-card-header">
             <span class="activity-card-label">leetcode</span>
-            <a href="https://leetcode.com/u/raghvendrasahu" target="_blank" class="activity-card-link">↗</a>
+            <a href="https://leetcode.com/u/raghvendrasahu" target="_blank" class="activity-card-link"
+              aria-label="LeetCode profile">
+              <svg class="icon-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="7" y1="17" x2="17" y2="7"></line>
+                <polyline points="7 7 17 7 17 17"></polyline>
+              </svg>
+            </a>
           </div>
           <div class="lc-stats">
             <div class="lc-stat">
@@ -497,14 +504,34 @@
         <div class="activity-card reveal" id="github-card">
           <div class="activity-card-header">
             <span class="activity-card-label">github</span>
-            <a href="https://github.com/raigenlabs" target="_blank" class="activity-card-link">↗</a>
+            <a href="https://github.com/raigenlabs" target="_blank" class="activity-card-link"
+              aria-label="GitHub profile">
+              <svg class="icon-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="7" y1="17" x2="17" y2="7"></line>
+                <polyline points="7 7 17 7 17 17"></polyline>
+              </svg>
+            </a>
           </div>
           <div class="gh-contribution-wrapper" id="gh-contribution-wrapper">
             <div class="gh-loading" id="gh-loading">
               <span class="mono-sm">fetching contributions...</span>
             </div>
-            <canvas id="gh-canvas" style="display:none;"></canvas>
-            <div class="gh-total-label mono-sm" id="gh-total-label"></div>
+            <div class="gh-viewport" id="gh-viewport">
+              <canvas id="gh-canvas" style="display:none;"></canvas>
+            </div>
+            <div class="gh-footer">
+              <div class="gh-legend mono-sm">
+                <span>Less</span>
+                <span class="legend-box level-0"></span>
+                <span class="legend-box level-1"></span>
+                <span class="legend-box level-2"></span>
+                <span class="legend-box level-3"></span>
+                <span class="legend-box level-4"></span>
+                <span>More</span>
+              </div>
+              <div class="gh-total-label mono-sm" id="gh-total-label"></div>
+            </div>
           </div>
         </div>
       </div> <!-- ✅ closes about-right -->
@@ -517,10 +544,31 @@
     <div class="section-inner">
       <div class="section-header reveal">
         <p class="section-label">github logs</p>
-        <a href="https://github.com/raigenlabs" target="_blank" class="section-link">view all ↗</a>
+        <a href="https://github.com/raigenlabs" target="_blank" class="section-link">view all <svg
+            class="icon-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="7" y1="17" x2="17" y2="7"></line>
+            <polyline points="7 7 17 7 17 17"></polyline>
+          </svg></a>
       </div>
       <div class="timeline" id="github-timeline">
         <div class="timeline-loading mono-sm">fetching activity...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════ QUOTE ═══ -->
+  <section class="quote-section reveal" id="quote">
+    <div class="quote-section__divider"></div>
+    <div class="quote-section__content">
+      <div class="quote-section__mark" aria-hidden="true">“</div>
+      <blockquote class="quote-section__text">
+        Simplicity is the ultimate sophistication.
+      </blockquote>
+      <div class="quote-section__author">
+        <span class="quote-section__author-line"></span>
+        <cite>Leonardo da Vinci</cite>
+        <span class="quote-section__author-line"></span>
       </div>
     </div>
   </section>
@@ -531,17 +579,13 @@
       <div class="contact-left reveal">
         <p class="section-label">contact</p>
         <h2 class="contact-heading">let's build<br /><span class="accent">something.</span></h2>
-        <div class="contact-quote reveal">
-          <span class="quote-mark">"</span>
-          <p>Destroy that Destroys you<span class="accent">.</span></p>
-        </div>
       </div>
       <div class="contact-right reveal">
         <a href="https://cal.com/raghvendrasahu" target="_blank" class="book-call-btn">
           <span>book a call</span>
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
-            <path d="M7 17L17 7M17 7H8M17 7V16" stroke="currentColor" stroke-width="2"
-              stroke-linejoin="round" fill="none" />
+            <path d="M7 17L17 7M17 7H8M17 7V16" stroke="currentColor" stroke-width="2" stroke-linejoin="round"
+              fill="none" />
           </svg>
         </a>
         <a href="mailto:raghvendra@example.com" class="contact-email">raigenlabs@gmail.com</a>
